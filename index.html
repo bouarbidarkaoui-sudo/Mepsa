@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MEPSA - Alumbrado exterior</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#eef2f5;color:#16222e}
+header{background:#12283d;color:#fff;padding:16px}header h1{margin:0;font-size:22px}header p{margin:2px 0 0;opacity:.8}
+nav{display:flex;gap:6px;overflow:auto;background:#12283d;padding:0 12px 12px}nav button{border:0;background:#1e3a56;color:#fff;padding:9px 12px;border-radius:20px;white-space:nowrap}nav button.act{background:#2dd4bf;color:#12283d;font-weight:700}
+main{max-width:760px;margin:14px auto;padding:0 12px 40px}.card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 10px #0001;margin-bottom:12px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;margin:6px 0;font-size:15px}
+button.btn{background:#12283d;color:#fff;border:0;padding:12px;border-radius:10px;width:100%;font-weight:700;font-size:15px}
+button.gps{background:#0ea5e9;margin-top:2px}button.danger{background:#dc2626;margin-top:10px}button.out{background:#64748b;margin-top:8px}
+.item{border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin:8px 0}.item b{font-size:16px}.small{color:#64748b;font-size:13px}
+.row{display:flex;gap:8px}.row a,.row button{flex:1;text-align:center;text-decoration:none;padding:9px;border-radius:9px;font-size:13px}
+a.maps{background:#dcfce7;color:#166534;font-weight:700}.del{background:#fee2e2;color:#991b1b;border:0}
+#msg{background:#dcfce7;color:#166534;padding:10px;border-radius:10px;display:none;margin-bottom:10px}
+#login{max-width:420px;margin:40px auto;padding:20px}
+</style></head><body>
+<div id="login" class="card">
+<h1>📍 MEPSA</h1><p>Alumbrado exterior</p>
+<p><b>Entra con tu email</b><br><span class="small">Cada operario usa su propio email, no el del jefe.</span></p>
+<label>Tu nombre</label><input id="opNombre" placeholder="Ej: Juan Pérez">
+<label>Tu email</label><input id="opEmail" type="email" placeholder="Ej: juan@ejemplo.com">
+<button class="btn" onclick="entrar()">Entrar a la app</button>
+<p class="small">Tu nombre y email se guardan en tu móvil y saldrán en cada avería que crees.</p>
+</div>
+<div id="app" style="display:none">
+<header><h1>📍 MEPSA</h1><p id="quien">Alumbrado exterior</p></header>
+<nav>
+<button class="act" onclick="show('inicio',this)">🏠 Inicio</button>
+<button onclick="show('averias',this)">⚡ Averías</button>
+<button onclick="show('incidencias',this)">⚠️ Incidencias</button>
+<button onclick="show('trabajos',this)">🔧 Trabajos</button>
+<button onclick="show('farolas',this)">💡 Farolas</button>
+<button onclick="show('historial',this)">🕒 Historial</button>
+</nav>
+<main>
+<div id="msg">✅ Guardado correctamente</div>
+<section id="inicio" class="card"><h2>Panel de control</h2><p>Hola <b id="saludo"></b> 👋</p><p>Estás entrando con: <b id="saludoEmail"></b></p><p><b>Historial guardado:</b> <span id="count">0</span> registros</p><button class="btn" onclick="show('averias',document.querySelectorAll('nav button')[1])">+ Nueva avería</button><button class="btn out" onclick="salir()">↩️ Cambiar de operario / Salir</button></section>
+<section id="averias" class="card" style="display:none"><h2>⚡ Nueva Avería</h2>
+<label>Título</label><input id="titulo" placeholder="Ej: Farola parpadea">
+<label>Ubicación</label><input id="ubicacion" placeholder="Pulsa Usar mi ubicación o escríbela">
+<button class="btn gps" onclick="usarUbicacion()">📍 Usar mi ubicación actual</button>
+<p class="small" id="gpsInfo">Si no te deja, abre Google Maps, copia la ubicación y pégala aquí.</p>
+<label>📷 Foto de la farola</label>
+<input type="file" id="fotoInput" accept="image/*" capture="environment" style="display:none" onchange="cargarFoto(event)">
+<button class="btn" style="background:#059669" onclick="document.getElementById('fotoInput').click()">📷 Sacar foto a la farola</button>
+<img id="fotoPreview" style="width:100%;border-radius:12px;margin-top:8px;display:none">
+<p class="small" id="fotoInfo"></p>
+<label>Descripción</label><textarea id="descripcion" placeholder="Detalles..."></textarea>
+<button class="btn" onclick="guardar('Avería')">Guardar avería</button></section>
+<section id="incidencias" class="card" style="display:none"><h2>⚠️ Nueva Incidencia</h2><input id="titulo2" placeholder="Título"><input id="ubicacion2" placeholder="Ubicación"><button class="btn gps" onclick="usarUbicacion2()">📍 Usar mi ubicación actual</button><label>📷 Foto</label><input type="file" accept="image/*" capture="environment" onchange="cargarFoto(event)"><textarea id="descripcion2" placeholder="Descripción"></textarea><button class="btn" onclick="guardar2()">Guardar incidencia</button></section>
+<section id="trabajos" class="card" style="display:none"><h2>🔧 Nuevo Trabajo</h2><input id="titulo3" placeholder="Título del trabajo"><input id="ubicacion3" placeholder="Ubicación"><button class="btn gps" onclick="usarUbicacion3()">📍 Usar mi ubicación actual</button><label>📷 Foto</label><input type="file" accept="image/*" capture="environment" onchange="cargarFoto(event)"><textarea id="descripcion3" placeholder="Descripción"></textarea><button class="btn" onclick="guardar3()">Guardar trabajo</button></section>
+<section id="farolas" class="card" style="display:none"><h2>💡 Farolas</h2><p>Lista de farolas. Usa Averías para reportar una farola con su ubicación exacta.</p></section>
+<section id="historial" class="card" style="display:none"><h2>🕒 Historial de registros</h2><button class="btn danger" onclick="borrarTodo()">🗑️ Eliminar todo el historial</button><div id="lista"></div></section>
+</main></div>
+<script>
+let fotoActual='';
+function cargarFoto(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=function(ev){fotoActual=ev.target.result;let p=document.getElementById('fotoPreview');if(p){p.src=fotoActual;p.style.display='block';}let i=document.getElementById('fotoInfo');if(i)i.textContent='Foto lista ✅';};r.readAsDataURL(f);}
+let datos=JSON.parse(localStorage.getItem('mepsa_historial')||'[]');
+let op=JSON.parse(localStorage.getItem('mepsa_operario')||'null');
+function entrar(){let n=document.getElementById('opNombre').value.trim();let e=document.getElementById('opEmail').value.trim();if(!n||!e||!e.includes('@')){alert('Escribe tu nombre y tu email. Ej: juan@ejemplo.com');return;}op={nombre:n,email:e};localStorage.setItem('mepsa_operario',JSON.stringify(op));mostrarApp();}
+function mostrarApp(){if(!op)return;document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';document.getElementById('quien').textContent='Operario: '+op.nombre+' - '+op.email;document.getElementById('saludo').textContent=op.nombre;document.getElementById('saludoEmail').textContent=op.email;document.getElementById('count').textContent=datos.length;}
+function salir(){if(!confirm('¿Cambiar de operario?'))return;localStorage.removeItem('mepsa_operario');op=null;document.getElementById('app').style.display='none';document.getElementById('login').style.display='block';}
+if(op) mostrarApp();
+function show(id,btn){document.querySelectorAll('main section').forEach(s=>s.style.display='none');document.getElementById(id).style.display='block';document.querySelectorAll('nav button').forEach(b=>b.classList.remove('act'));if(btn)btn.classList.add('act');if(id==='historial')render();}
+function usarUbicacion(){pedirGPS('ubicacion')}
+function usarUbicacion2(){pedirGPS('ubicacion2')}
+function usarUbicacion3(){pedirGPS('ubicacion3')}
+function pedirGPS(campo){
+  if(!navigator.geolocation){alert('Tu móvil no permite GPS. Copia la ubicación desde Google Maps y pégala.');return;}
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    const lat=pos.coords.latitude.toFixed(6), lng=pos.coords.longitude.toFixed(6);
+    let texto=lat+', '+lng;
+    try{let r=await fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat='+lat+'&lon='+lng);let j=await r.json();if(j.display_name) texto=j.display_name+' ('+texto+')';}catch(e){}
+    document.getElementById(campo).value=texto;document.getElementById(campo).dataset.lat=lat;document.getElementById(campo).dataset.lng=lng;
+    const g=document.getElementById('gpsInfo'); if(g) g.textContent='Ubicación puesta: '+texto;
+  },err=>{alert('No se pudo coger la ubicación. Activa el GPS, dale a Permitir, o copia la ubicación desde Google Maps y pégala.');},{enableHighAccuracy:true,timeout:10000});
+}
+function guardar(tipo){let t=document.getElementById('titulo').value.trim()||'Sin título';let u=document.getElementById('ubicacion').value.trim();let d=document.getElementById('descripcion').value.trim();let lat=document.getElementById('ubicacion').dataset.lat||'';let lng=document.getElementById('ubicacion').dataset.lng||'';datos.unshift({tipo,titulo:t,ubicacion:u,descripcion:d,lat,lng,fecha:new Date().toLocaleString('es-ES'),operario:op?op.nombre:'',email:op?op.email:'',foto:fotoActual});localStorage.setItem('mepsa_historial',JSON.stringify(datos));document.getElementById('msg').style.display='block';setTimeout(()=>document.getElementById('msg').style.display='none',2500);document.getElementById('titulo').value='';document.getElementById('ubicacion').value='';document.getElementById('descripcion').value='';fotoActual='';let _p=document.getElementById('fotoPreview');if(_p){_p.style.display='none';_p.src='';}let _fi=document.getElementById('fotoInfo');if(_fi)_fi.textContent='';show('historial',document.querySelectorAll('nav button')[5]);}
+function guardar2(){let t=document.getElementById('titulo2').value.trim()||'Sin título';let u=document.getElementById('ubicacion2').value.trim();let d=document.getElementById('descripcion2').value.trim();let lat=document.getElementById('ubicacion2').dataset.lat||'';let lng=document.getElementById('ubicacion2').dataset.lng||'';datos.unshift({tipo:'Incidencia',titulo:t,ubicacion:u,descripcion:d,lat,lng,fecha:new Date().toLocaleString('es-ES'),operario:op?op.nombre:'',email:op?op.email:'',foto:fotoActual});localStorage.setItem('mepsa_historial',JSON.stringify(datos));show('historial',document.querySelectorAll('nav button')[5]);}
+function guardar3(){let t=document.getElementById('titulo3').value.trim()||'Sin título';let u=document.getElementById('ubicacion3').value.trim();let d=document.getElementById('descripcion3').value.trim();let lat=document.getElementById('ubicacion3').dataset.lat||'';let lng=document.getElementById('ubicacion3').dataset.lng||'';datos.unshift({tipo:'Trabajo',titulo:t,ubicacion:u,descripcion:d,lat,lng,fecha:new Date().toLocaleString('es-ES'),operario:op?op.nombre:'',email:op?op.email:'',foto:fotoActual});localStorage.setItem('mepsa_historial',JSON.stringify(datos));show('historial',document.querySelectorAll('nav button')[5]);}
+function render(){let el=document.getElementById('lista');if(!datos.length){el.innerHTML='<p>No hay registros todavía.</p>';return;}el.innerHTML=datos.map((r,i)=>`<div class="item"><b>${r.titulo}</b><div class="small">${r.tipo} · ${r.fecha}</div><div>👷 ${r.operario||''} - ${r.email||''}</div><div>📍 ${r.ubicacion||'Sin ubicación'}</div><div>${r.descripcion||''}</div>${r.foto?`<img src='${r.foto}' style='width:100%;border-radius:10px;margin-top:8px'>`:''}<div class="row" style="margin-top:8px">${r.lat?`<a class="maps" target="_blank" href="https://www.google.com/maps?q=${r.lat},${r.lng}">🗺️ Abrir en Google Maps</a>`:''}<button class="del" onclick="borrarUno(${i})">🗑️ Eliminar</button></div></div>`).join('');document.getElementById('count').textContent=datos.length;}
+function borrarUno(i){if(!confirm('¿Borrar este registro?'))return;datos.splice(i,1);localStorage.setItem('mepsa_historial',JSON.stringify(datos));render();}
+function borrarTodo(){if(!confirm('¿Borrar TODO el historial?'))return;datos=[];localStorage.setItem('mepsa_historial','[]');render();}
+</script></body></html>
