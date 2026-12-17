@@ -1,85 +1,72 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MEPSA - Alumbrado exterior</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#eef2f5;color:#16222e}
-header{background:#12283d;color:#fff;padding:16px}header h1{margin:0;font-size:22px}header p{margin:2px 0 0;opacity:.8}
-nav{display:flex;gap:6px;overflow:auto;background:#12283d;padding:0 12px 12px}nav button{border:0;background:#1e3a56;color:#fff;padding:9px 12px;border-radius:20px;white-space:nowrap}nav button.act{background:#2dd4bf;color:#12283d;font-weight:700}
-main{max-width:760px;margin:14px auto;padding:0 12px 40px}.card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 10px #0001;margin-bottom:12px}
-input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;margin:6px 0;font-size:15px}
-button.btn{background:#12283d;color:#fff;border:0;padding:12px;border-radius:10px;width:100%;font-weight:700;font-size:15px}
-button.gps{background:#0ea5e9;margin-top:2px}button.danger{background:#dc2626;margin-top:10px}button.out{background:#64748b;margin-top:8px}
-.item{border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin:8px 0}.item b{font-size:16px}.small{color:#64748b;font-size:13px}
-.row{display:flex;gap:8px}.row a,.row button{flex:1;text-align:center;text-decoration:none;padding:9px;border-radius:9px;font-size:13px}
-a.maps{background:#dcfce7;color:#166534;font-weight:700}.del{background:#fee2e2;color:#991b1b;border:0}
-#msg{background:#dcfce7;color:#166534;padding:10px;border-radius:10px;display:none;margin-bottom:10px}
-#login{max-width:420px;margin:40px auto;padding:20px}
+<title>MEPSA</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#0f172a;color:#fff}
+header{background:#facc15;color:#111;padding:14px;text-align:center;font-weight:900;font-size:22px}
+.card{background:#1e293b;margin:12px;padding:14px;border-radius:14px}
+input,textarea,select{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:0;font-size:16px}
+button{width:100%;padding:13px;margin:6px 0;border:0;border-radius:12px;font-weight:800;font-size:16px;cursor:pointer}
+.btn-yellow{background:#facc15}.btn-blue{background:#38bdf8}.btn-green{background:#22c55e;color:#fff}.btn-red{background:#ef4444;color:#fff}.btn-gray{background:#475569;color:#fff}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}.menu button{background:#1e293b;color:#fff;padding:18px}
+.hidden{display:none}img{width:100%;border-radius:10px;margin-top:8px}small{color:#cbd5e1}.item{background:#0f172a;padding:10px;border-radius:10px;margin:8px 0}
 </style></head><body>
+<header>💡 MEPSA - Alumbrado Público</header>
 <div id="login" class="card">
-<h1>📍 MEPSA</h1><p>Alumbrado exterior</p>
-<p><b>Entra con tu email</b><br><span class="small">Cada operario usa su propio email, no el del jefe.</span></p>
-<label>Tu nombre</label><input id="opNombre" placeholder="Ej: Juan Pérez">
-<label>Tu email</label><input id="opEmail" type="email" placeholder="Ej: juan@ejemplo.com">
-<button class="btn" onclick="entrar()">Entrar a la app</button>
-<p class="small">Tu nombre y email se guardan en tu móvil y saldrán en cada avería que crees.</p>
+<h2>Entrar como operario</h2>
+<input id="nombre" placeholder="Tu nombre"><input id="email" placeholder="Tu correo">
+<button class="btn-yellow" onclick="entrar()">ENTRAR</button>
+<small>Cada operario pone su propio nombre y correo.</small>
 </div>
-<div id="app" style="display:none">
-<header><h1>📍 MEPSA</h1><p id="quien">Alumbrado exterior</p></header>
-<nav>
-<button class="act" onclick="show('inicio',this)">🏠 Inicio</button>
-<button onclick="show('averias',this)">⚡ Averías</button>
-<button onclick="show('incidencias',this)">⚠️ Incidencias</button>
-<button onclick="show('trabajos',this)">🔧 Trabajos</button>
-<button onclick="show('farolas',this)">💡 Farolas</button>
-<button onclick="show('historial',this)">🕒 Historial</button>
-</nav>
-<main>
-<div id="msg">✅ Guardado correctamente</div>
-<section id="inicio" class="card"><h2>Panel de control</h2><p>Hola <b id="saludo"></b> 👋</p><p>Estás entrando con: <b id="saludoEmail"></b></p><p><b>Historial guardado:</b> <span id="count">0</span> registros</p><button class="btn" onclick="show('averias',document.querySelectorAll('nav button')[1])">+ Nueva avería</button><button class="btn out" onclick="salir()">↩️ Cambiar de operario / Salir</button></section>
-<section id="averias" class="card" style="display:none"><h2>⚡ Nueva Avería</h2>
-<label>Título</label><input id="titulo" placeholder="Ej: Farola parpadea">
-<label>Ubicación</label><input id="ubicacion" placeholder="Pulsa Usar mi ubicación o escríbela">
-<button class="btn gps" onclick="usarUbicacion()">📍 Usar mi ubicación actual</button>
-<p class="small" id="gpsInfo">Si no te deja, abre Google Maps, copia la ubicación y pégala aquí.</p>
-<label>📷 Foto de la farola</label>
-<input type="file" id="fotoInput" accept="image/*" capture="environment" style="display:none" onchange="cargarFoto(event)">
-<button class="btn" style="background:#059669" onclick="document.getElementById('fotoInput').click()">📷 Sacar foto a la farola</button>
-<img id="fotoPreview" style="width:100%;border-radius:12px;margin-top:8px;display:none">
-<p class="small" id="fotoInfo"></p>
-<label>Descripción</label><textarea id="descripcion" placeholder="Detalles..."></textarea>
-<button class="btn" onclick="guardar('Avería')">Guardar avería</button></section>
-<section id="incidencias" class="card" style="display:none"><h2>⚠️ Nueva Incidencia</h2><input id="titulo2" placeholder="Título"><input id="ubicacion2" placeholder="Ubicación"><button class="btn gps" onclick="usarUbicacion2()">📍 Usar mi ubicación actual</button><label>📷 Foto</label><input type="file" accept="image/*" capture="environment" onchange="cargarFoto(event)"><textarea id="descripcion2" placeholder="Descripción"></textarea><button class="btn" onclick="guardar2()">Guardar incidencia</button></section>
-<section id="trabajos" class="card" style="display:none"><h2>🔧 Nuevo Trabajo</h2><input id="titulo3" placeholder="Título del trabajo"><input id="ubicacion3" placeholder="Ubicación"><button class="btn gps" onclick="usarUbicacion3()">📍 Usar mi ubicación actual</button><label>📷 Foto</label><input type="file" accept="image/*" capture="environment" onchange="cargarFoto(event)"><textarea id="descripcion3" placeholder="Descripción"></textarea><button class="btn" onclick="guardar3()">Guardar trabajo</button></section>
-<section id="farolas" class="card" style="display:none"><h2>💡 Farolas</h2><p>Lista de farolas. Usa Averías para reportar una farola con su ubicación exacta.</p></section>
-<section id="historial" class="card" style="display:none"><h2>🕒 Historial de registros</h2><button class="btn danger" onclick="borrarTodo()">🗑️ Eliminar todo el historial</button><div id="lista"></div></section>
-</main></div>
+<div id="app" class="hidden">
+<div class="menu">
+<button onclick="show('averias')">🚨<br>AVERÍAS</button><button onclick="show('incidencias')">⚠️<br>INCIDENCIAS</button>
+<button onclick="show('trabajos')">🔧<br>TRABAJOS</button><button onclick="show('farolas')">💡<br>FAROLAS</button>
+<button onclick="show('historial')">📋<br>HISTORIAL</button><button onclick="show('inicio')">🏠<br>INICIO</button>
+</div>
+<div id="inicio" class="card"><h2>Inicio</h2><p id="bienvenida"></p><p>Operario: <b id="op"></b></p><button class="btn-blue" onclick="activarAvisos()">🔔 Activar avisos</button><p id="aviso"></p><button class="btn-gray" onclick="salir()">Salir</button></div>
+<div id="averias" class="card hidden"><h2>🚨 Nueva Avería</h2>
+<textarea id="desc" rows="3" placeholder="Ej: Farola parpadea en calle..."></textarea>
+<input id="calle" placeholder="Calle / Nº farola">
+<button class="btn-blue" onclick="getUbicacion()">📍 Usar mi ubicación</button><p id="ubi">Ubicación: no obtenida</p>
+<button class="btn-green" onclick="document.getElementById('fotoInput').click()">📷 Hacer foto</button>
+<input type="file" id="fotoInput" accept="image/*" capture="environment" class="hidden" onchange="previewFoto(event)">
+<img id="preview" class="hidden">
+<button class="btn-yellow" onclick="guardar('AVERÍA')">GUARDAR AVERÍA</button><p id="msg"></p></div>
+<div id="incidencias" class="card hidden"><h2>⚠️ Incidencia</h2><textarea id="desc2" rows="3" placeholder="Describe la incidencia"></textarea><button class="btn-yellow" onclick="guardar('INCIDENCIA')">GUARDAR</button></div>
+<div id="trabajos" class="card hidden"><h2>🔧 Trabajo</h2><textarea id="desc3" rows="3" placeholder="Describe el trabajo"></textarea><button class="btn-yellow" onclick="guardar('TRABAJO')">GUARDAR</button></div>
+<div id="farolas" class="card hidden"><h2>💡 Farolas</h2><p>Usa AVERÍAS para registrar farolas con foto y ubicación.</p></div>
+<div id="historial" class="card hidden"><h2>📋 Historial</h2><button class="btn-red" onclick="borrarTodo()">🗑️ Borrar todo el historial</button><div id="lista"></div></div>
+</div>
 <script>
-let fotoActual='';
-function cargarFoto(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=function(ev){fotoActual=ev.target.result;let p=document.getElementById('fotoPreview');if(p){p.src=fotoActual;p.style.display='block';}let i=document.getElementById('fotoInfo');if(i)i.textContent='Foto lista ✅';};r.readAsDataURL(f);}
-let datos=JSON.parse(localStorage.getItem('mepsa_historial')||'[]');
-let op=JSON.parse(localStorage.getItem('mepsa_operario')||'null');
-function entrar(){let n=document.getElementById('opNombre').value.trim();let e=document.getElementById('opEmail').value.trim();if(!n||!e||!e.includes('@')){alert('Escribe tu nombre y tu email. Ej: juan@ejemplo.com');return;}op={nombre:n,email:e};localStorage.setItem('mepsa_operario',JSON.stringify(op));mostrarApp();}
-function mostrarApp(){if(!op)return;document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';document.getElementById('quien').textContent='Operario: '+op.nombre+' - '+op.email;document.getElementById('saludo').textContent=op.nombre;document.getElementById('saludoEmail').textContent=op.email;document.getElementById('count').textContent=datos.length;}
-function salir(){if(!confirm('¿Cambiar de operario?'))return;localStorage.removeItem('mepsa_operario');op=null;document.getElementById('app').style.display='none';document.getElementById('login').style.display='block';}
-if(op) mostrarApp();
-function show(id,btn){document.querySelectorAll('main section').forEach(s=>s.style.display='none');document.getElementById(id).style.display='block';document.querySelectorAll('nav button').forEach(b=>b.classList.remove('act'));if(btn)btn.classList.add('act');if(id==='historial')render();}
-function usarUbicacion(){pedirGPS('ubicacion')}
-function usarUbicacion2(){pedirGPS('ubicacion2')}
-function usarUbicacion3(){pedirGPS('ubicacion3')}
-function pedirGPS(campo){
-  if(!navigator.geolocation){alert('Tu móvil no permite GPS. Copia la ubicación desde Google Maps y pégala.');return;}
-  navigator.geolocation.getCurrentPosition(async pos=>{
-    const lat=pos.coords.latitude.toFixed(6), lng=pos.coords.longitude.toFixed(6);
-    let texto=lat+', '+lng;
-    try{let r=await fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat='+lat+'&lon='+lng);let j=await r.json();if(j.display_name) texto=j.display_name+' ('+texto+')';}catch(e){}
-    document.getElementById(campo).value=texto;document.getElementById(campo).dataset.lat=lat;document.getElementById(campo).dataset.lng=lng;
-    const g=document.getElementById('gpsInfo'); if(g) g.textContent='Ubicación puesta: '+texto;
-  },err=>{alert('No se pudo coger la ubicación. Activa el GPS, dale a Permitir, o copia la ubicación desde Google Maps y pégala.');},{enableHighAccuracy:true,timeout:10000});
+const SUPABASE_URL="https://edbuyqymjyfbxxvizaxj.supabase.co";
+const SUPABASE_KEY="sb_publishable_NtIxmjeIA2QRrnkt3ts3LQ_yIcezGdX";
+let lat="",lon="",fotoData="",operario=JSON.parse(localStorage.getItem("mepsa_op")||"null");
+if(operario){document.getElementById("login").classList.add("hidden");document.getElementById("app").classList.remove("hidden");document.getElementById("op").textContent=operario.nombre+" - "+operario.email;document.getElementById("bienvenida").textContent="Hola "+operario.nombre;}
+function entrar(){const n=document.getElementById("nombre").value.trim(),e=document.getElementById("email").value.trim();if(!n||!e){alert("Pon nombre y correo");return;}operario={nombre:n,email:e};localStorage.setItem("mepsa_op",JSON.stringify(operario));location.reload();}
+function salir(){localStorage.removeItem("mepsa_op");location.reload();}
+function show(id){["inicio","averias","incidencias","trabajos","farolas","historial"].forEach(x=>document.getElementById(x).classList.add("hidden"));document.getElementById(id).classList.remove("hidden");if(id==="historial")cargar();}
+function getUbicacion(){document.getElementById("ubi").textContent="Buscando ubicación...";navigator.geolocation.getCurrentPosition(p=>{lat=p.coords.latitude;lon=p.coords.longitude;document.getElementById("ubi").textContent="Ubicación: "+lat+", "+lon;},()=>{alert("Dale a Permitir ubicación en Chrome. Si no sale, escribe la calle.");document.getElementById("ubi").textContent="Ubicación: no permitida";},{enableHighAccuracy:true,timeout:10000});}
+function previewFoto(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{fotoData=ev.target.result;const im=document.getElementById("preview");im.src=fotoData;im.classList.remove("hidden");};r.readAsDataURL(f);}
+async function guardar(tipo){
+ let d=document.getElementById("desc").value||document.getElementById("desc2").value||document.getElementById("desc3").value;
+ if(!d){alert("Escribe qué pasa");return;}
+ const reg={tipo,descripcion:d,calle:document.getElementById("calle").value||"",latitud:lat,longitud:lon,ubicacion:lat?lat+", "+lon:"",foto:fotoData||"",operario:operario.nombre,email:operario.email,fecha:new Date().toLocaleString("es-ES")};
+ // Guardar local siempre
+ let arr=JSON.parse(localStorage.getItem("mepsa_historial")||"[]");arr.unshift(reg);localStorage.setItem("mepsa_historial",JSON.stringify(arr));
+ // Intentar Supabase
+ let ok=false,err="";
+ try{
+   let res=await fetch(SUPABASE_URL+"/rest/v1/registros_mepsa",{method:"POST",headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({tipo:reg.tipo,descripcion:reg.descripcion,calle:reg.calle,ubicacion:reg.ubicacion,operario:reg.operario,email:reg.email,fecha:reg.fecha})});
+   ok=res.ok; if(!ok) err=await res.text();
+ }catch(e){err=e.message}
+ document.getElementById("msg").textContent=ok?"✅ Guardado en Supabase, ya sale en otros móviles":"❌ NO llegó a Supabase: "+err; if(!ok){alert("No se guardó para los demás. Error: "+err);return;}document.getElementById("desc").value="";fotoData="";cargar();
 }
-function guardar(tipo){let t=document.getElementById('titulo').value.trim()||'Sin título';let u=document.getElementById('ubicacion').value.trim();let d=document.getElementById('descripcion').value.trim();let lat=document.getElementById('ubicacion').dataset.lat||'';let lng=document.getElementById('ubicacion').dataset.lng||'';datos.unshift({tipo,titulo:t,ubicacion:u,descripcion:d,lat,lng,fecha:new Date().toLocaleString('es-ES'),operario:op?op.nombre:'',email:op?op.email:'',foto:fotoActual});localStorage.setItem('mepsa_historial',JSON.stringify(datos));document.getElementById('msg').style.display='block';setTimeout(()=>document.getElementById('msg').style.display='none',2500);document.getElementById('titulo').value='';document.getElementById('ubicacion').value='';document.getElementById('descripcion').value='';fotoActual='';let _p=document.getElementById('fotoPreview');if(_p){_p.style.display='none';_p.src='';}let _fi=document.getElementById('fotoInfo');if(_fi)_fi.textContent='';show('historial',document.querySelectorAll('nav button')[5]);}
-function guardar2(){let t=document.getElementById('titulo2').value.trim()||'Sin título';let u=document.getElementById('ubicacion2').value.trim();let d=document.getElementById('descripcion2').value.trim();let lat=document.getElementById('ubicacion2').dataset.lat||'';let lng=document.getElementById('ubicacion2').dataset.lng||'';datos.unshift({tipo:'Incidencia',titulo:t,ubicacion:u,descripcion:d,lat,lng,fecha:new Date().toLocaleString('es-ES'),operario:op?op.nombre:'',email:op?op.email:'',foto:fotoActual});localStorage.setItem('mepsa_historial',JSON.stringify(datos));show('historial',document.querySelectorAll('nav button')[5]);}
-function guardar3(){let t=document.getElementById('titulo3').value.trim()||'Sin título';let u=document.getElementById('ubicacion3').value.trim();let d=document.getElementById('descripcion3').value.trim();let lat=document.getElementById('ubicacion3').dataset.lat||'';let lng=document.getElementById('ubicacion3').dataset.lng||'';datos.unshift({tipo:'Trabajo',titulo:t,ubicacion:u,descripcion:d,lat,lng,fecha:new Date().toLocaleString('es-ES'),operario:op?op.nombre:'',email:op?op.email:'',foto:fotoActual});localStorage.setItem('mepsa_historial',JSON.stringify(datos));show('historial',document.querySelectorAll('nav button')[5]);}
-function render(){let el=document.getElementById('lista');if(!datos.length){el.innerHTML='<p>No hay registros todavía.</p>';return;}el.innerHTML=datos.map((r,i)=>`<div class="item"><b>${r.titulo}</b><div class="small">${r.tipo} · ${r.fecha}</div><div>👷 ${r.operario||''} - ${r.email||''}</div><div>📍 ${r.ubicacion||'Sin ubicación'}</div><div>${r.descripcion||''}</div>${r.foto?`<img src='${r.foto}' style='width:100%;border-radius:10px;margin-top:8px'>`:''}<div class="row" style="margin-top:8px">${r.lat?`<a class="maps" target="_blank" href="https://www.google.com/maps?q=${r.lat},${r.lng}">🗺️ Abrir en Google Maps</a>`:''}<button class="del" onclick="borrarUno(${i})">🗑️ Eliminar</button></div></div>`).join('');document.getElementById('count').textContent=datos.length;}
-function borrarUno(i){if(!confirm('¿Borrar este registro?'))return;datos.splice(i,1);localStorage.setItem('mepsa_historial',JSON.stringify(datos));render();}
-function borrarTodo(){if(!confirm('¿Borrar TODO el historial?'))return;datos=[];localStorage.setItem('mepsa_historial','[]');render();}
+async function cargar(){const l=document.getElementById("lista");l.innerHTML="<p>Cargando de Supabase...</p>";try{let res=await fetch(SUPABASE_URL+"/rest/v1/registros_mepsa?select=*&order=id.desc",{headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY}});let arr=await res.json();if(!Array.isArray(arr))throw arr;if(!arr.length){l.innerHTML="<p>Sin registros en Supabase todavía.</p>";return;}l.innerHTML=arr.map(r=>`<div class="item"><b>${r.tipo||""}</b> - ${r.descripcion||""}<br><small>${r.fecha||r.created_at||""} | ${r.operario||""} | ${r.ubicacion||""} | ${r.calle||""}</small><button class="btn-red" onclick="borrarSupabase(${r.id})">Borrar este</button></div>`).join("");}catch(e){l.innerHTML="<p>No se pudo leer Supabase. Revisa la tabla y permisos. "+JSON.stringify(e)+"</p>";}}
+async function borrarSupabase(id){if(!confirm("¿Borrar este registro para todos?"))return;await fetch(SUPABASE_URL+"/rest/v1/registros_mepsa?id=eq."+id,{method:"DELETE",headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY}});cargar();}
+function borrarUno(i){if(!confirm("¿Borrar este registro?"))return;let a=JSON.parse(localStorage.getItem("mepsa_historial")||"[]");a.splice(i,1);localStorage.setItem("mepsa_historial",JSON.stringify(a));cargar();}
+function borrarTodo(){if(!confirm("¿Borrar TODO el historial?"))return;localStorage.removeItem("mepsa_historial");cargar();}
+let ultimoId=Number(localStorage.getItem("mepsa_ultimo")||0);
+async function activarAvisos(){if(!("Notification" in window)){alert("Este navegador no permite avisos");return;}let r=await Notification.requestPermission();document.getElementById("aviso").textContent=r==="granted"?"✅ Avisos activados. Deja la app abierta.":"❌ Avisos no permitidos";revisarNuevos();}
+async function revisarNuevos(){try{let res=await fetch(SUPABASE_URL+"/rest/v1/registros_mepsa?select=*&order=id.desc&limit=1",{headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY}});let arr=await res.json();if(Array.isArray(arr)&&arr[0]){let r=arr[0];if(ultimoId&&r.id>ultimoId&&(!operario||r.email!==operario.email)){let txt=r.tipo+": "+r.descripcion+" ("+(r.operario||"")+")";let a=document.getElementById("aviso");if(a)a.textContent="🔔 Nuevo: "+txt;if("Notification" in window&&Notification.permission==="granted")new Notification("MEPSA - Nuevo aviso",{body:txt});}ultimoId=Math.max(ultimoId,r.id);localStorage.setItem("mepsa_ultimo",ultimoId);}}catch(e){}}
+cargar();revisarNuevos();setInterval(()=>{revisarNuevos();if(!document.getElementById("historial").classList.contains("hidden"))cargar();},10000);
 </script></body></html>
